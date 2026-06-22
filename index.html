@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oasis Retreat | Khu Nghỉ Dưỡng Sinh Thái Kính</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- BIẾN CSS --- */
+        :root {
+            --primary: #4ade80; /* Xanh lá tươi mát */
+            --primary-glow: rgba(74, 222, 128, 0.6);
+            --glass-bg: rgba(10, 30, 20, 0.4); /* Nền kính hơi ám xanh rêu */
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-highlight: rgba(255, 255, 255, 0.3);
+            --text-main: #ffffff;
+            --text-muted: #cbd5e1;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        
+        body { 
+            color: var(--text-main); 
+            font-family: 'Montserrat', sans-serif; 
+            overflow-x: hidden; 
+            background-color: #050f0a; /* Fallback color */
+        }
+        
+        h1, h2, h3, .serif { font-family: 'Playfair Display', serif; }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* --- BACKGROUND FULL MÀN HÌNH CỐ ĐỊNH --- */
+      .main-background {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    /* Ảnh rừng nguyên sinh xanh mát, tĩnh lặng và đậm chất thiên nhiên */
+    background-image: url('https://images.unsplash.com/photo-1448375240586-882707db888b?q=80&w=2000&auto=format&fit=crop');
+    background-size: cover; background-position: center;
+    z-index: -3;
+}
+        
+        /* Lớp phủ tối màu để làm nổi bật Liquid Glass */
+        .bg-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(135deg, rgba(2, 10, 5, 0.8) 0%, rgba(10, 30, 20, 0.5) 100%);
+            z-index: -2;
+        }
+
+        /* --- HIỆU ỨNG ĐOM ĐÓM / SƯƠNG ĐÊM (ANIMATION) --- */
+        .firefly {
+            position: absolute;
+            background: radial-gradient(circle, rgba(74,222,128,1) 0%, rgba(74,222,128,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: -1;
+            animation: floatUp linear infinite, glow 3s ease-in-out infinite alternate;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) scale(1.5); opacity: 0; }
+        }
+        @keyframes glow {
+            0% { filter: brightness(1) blur(2px); }
+            100% { filter: brightness(2) blur(4px); box-shadow: 0 0 20px var(--primary-glow); }
+        }
+
+        /* --- LIQUID GLASS HIỆU ỨNG MẠNH NHẤT --- */
+        .liquid-glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-top: 1px solid var(--glass-highlight); /* Highlight sáng cạnh trên tạo độ khối 3D */
+            border-left: 1px solid var(--glass-highlight);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4), inset 0 0 20px rgba(255,255,255,0.05);
+            border-radius: 24px;
+            transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+        }
+        .liquid-glass::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: linear-gradient(to bottom right, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,0) 100%);
+            transform: rotate(45deg); pointer-events: none;
+        }
+        .liquid-glass:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5), 0 0 30px rgba(74,222,128,0.2);
+            border-color: rgba(74,222,128,0.4);
+        }
+
+        /* --- ANIMATION KHI SCROLL --- */
+        .reveal { opacity: 0; transform: translateY(60px) scale(0.95); transition: all 1s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+        .reveal.active { opacity: 1; transform: translateY(0) scale(1); }
+
+        /* --- NAVBAR --- */
+        nav {
+            position: fixed; top: 20px; left: 5%; width: 90%;
+            padding: 15px 30px; display: flex; justify-content: space-between; align-items: center;
+            z-index: 100; border-radius: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .logo { font-size: 24px; font-weight: 700; color: #fff; letter-spacing: 2px; }
+        .logo span { color: var(--primary); font-style: italic; }
+        .nav-links { display: flex; gap: 30px; }
+        .nav-links a { color: #fff; font-size: 0.9rem; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; }
+        .nav-links a:hover { color: var(--primary); text-shadow: 0 0 10px var(--primary-glow); }
+        .btn-glow {
+            background: rgba(74, 222, 128, 0.2); color: var(--primary);
+            border: 1px solid var(--primary); padding: 12px 25px; border-radius: 30px;
+            font-weight: 600; text-transform: uppercase; letter-spacing: 1px;
+            box-shadow: 0 0 15px rgba(74,222,128,0.3); transition: 0.3s;
+        }
+        .btn-glow:hover { background: var(--primary); color: #000; box-shadow: 0 0 25px rgba(74,222,128,0.6); }
+
+        /* --- LAYOUT CHUNG --- */
+        section { padding: 120px 5%; position: relative; z-index: 10; }
+        .section-header { text-align: center; margin-bottom: 70px; }
+        .section-tag { display: inline-block; padding: 8px 20px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: var(--text-muted); font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 20px; backdrop-filter: blur(5px); }
+        .section-title { font-size: 3.5rem; color: #fff; margin-bottom: 20px; font-weight: 400; }
+        .section-title span { color: var(--primary); font-style: italic; }
+        .section-desc { color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto; line-height: 1.8; }
+
+        /* --- 1. HERO SECTION --- */
+        #hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding-top: 150px; }
+        .hero-title { font-size: 5.5rem; font-weight: 700; line-height: 1.1; margin-bottom: 30px; text-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .hero-desc { font-size: 1.3rem; color: #e2e8f0; margin-bottom: 60px; max-width: 700px; line-height: 1.6; text-shadow: 0 5px 15px rgba(0,0,0,0.5); font-weight: 300; }
+        
+        /* Floating Booking Bar */
+        .booking-bar {
+            display: flex; gap: 20px; align-items: center; justify-content: center;
+            padding: 25px 40px; border-radius: 50px; max-width: 1000px; margin: 0 auto;
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        .booking-item { display: flex; flex-direction: column; text-align: left; padding: 0 15px; border-right: 1px solid rgba(255,255,255,0.1); }
+        .booking-item:nth-last-child(2) { border-right: none; }
+        .booking-item label { font-size: 0.8rem; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 8px; }
+        .booking-item input, .booking-item select { background: transparent; border: none; color: #fff; font-size: 1.1rem; font-family: 'Montserrat'; outline: none; cursor: pointer; }
+        .booking-item input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+
+        /* --- 2. HỆ THỐNG PHÒNG (GLASS CARDS) --- */
+        .rooms-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; }
+        .room-card { display: flex; flex-direction: column; padding: 15px; }
+        .room-img { height: 250px; border-radius: 16px; overflow: hidden; position: relative; }
+        .room-badge { position: absolute; top: 15px; right: 15px; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); color: #fff; padding: 6px 15px; border-radius: 20px; font-size: 0.8rem; border: 1px solid rgba(255,255,255,0.2); }
+        .room-info { padding: 30px 15px 15px; }
+        .room-title { font-size: 1.8rem; margin-bottom: 15px; font-weight: 400; font-family: 'Playfair Display'; }
+        .room-features { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 25px; }
+        .room-features i { color: var(--primary); margin-right: 8px; }
+        .room-price { font-size: 1.8rem; color: #fff; font-family: 'Playfair Display'; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .room-price span { font-size: 1rem; color: var(--text-muted); font-family: 'Montserrat'; }
+
+        /* --- 3. TIỆN ÍCH CHỮA LÀNH (IMAGE MASKING & BLUR) --- */
+        .amenities-wrap { display: flex; flex-direction: column; gap: 60px; }
+        .amenity-row { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; padding: 40px; }
+        .amenity-img { border-radius: 20px; overflow: hidden; height: 350px; position: relative; }
+        .amenity-img::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 30px rgba(0,0,0,0.5); pointer-events: none; }
+        .amenity-text h3 { font-size: 2.5rem; margin-bottom: 20px; color: #fff; }
+        .amenity-text p { color: var(--text-muted); line-height: 1.8; font-size: 1.05rem; }
+
+        /* --- 4. THƯ VIỆN ẢNH NỔI 3D --- */
+        .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .gallery-item { height: 300px; padding: 10px; }
+        .gallery-item .img-wrapper { width: 100%; height: 100%; border-radius: 16px; overflow: hidden; }
+        .gallery-item:hover { transform: scale(1.05) translateY(-10px) rotate(2deg); z-index: 2; }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 992px) {
+            .hero-title { font-size: 4rem; }
+            .booking-bar { flex-direction: column; padding: 30px; border-radius: 30px; gap: 20px; }
+            .booking-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; width: 100%; }
+            .amenity-row { grid-template-columns: 1fr; padding: 20px; text-align: center; }
+            .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            nav { justify-content: center; }
+            .nav-links, .btn-glow { display: none; }
+            .hero-title { font-size: 3rem; }
+            .gallery-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ẢNH NỀN & OVERLAY -->
+    <div class="main-background"></div>
+    <div class="bg-overlay"></div>
+    <!-- Container chứa Đom đóm -->
+    <div id="fireflies-container"></div>
+
+    <!-- NAVBAR LIQUID GLASS -->
+    <nav>
+        <a href="#" class="logo">OASIS <span>RETREAT</span></a>
+        <ul class="nav-links">
+            <li><a href="#about">Về Chúng Tôi</a></li>
+            <li><a href="#rooms">Phòng Nghỉ</a></li>
+            <li><a href="#amenities">Trải Nghiệm</a></li>
+            <li><a href="#gallery">Thư Viện</a></li>
+        </ul>
+        <a href="#booking" class="btn-glow">Đặt Phòng Ngay</a>
+    </nav>
+
+    <!-- 1. HERO SECTION -->
+    <section id="hero">
+        <div class="section-tag reveal">Chữa Lành & Khơi Nguồn Cảm Hứng</div>
+        <h1 class="hero-title reveal" style="transition-delay: 0.1s;">Trở Về Với <span>Bình Yên</span><br>Giữa Lòng Đại Ngàn</h1>
+        <p class="hero-desc reveal" style="transition-delay: 0.2s;">Thả mình vào không gian giao thoa giữa thiết kế kính hiện đại và thảm thực vật nguyên sơ. Nơi mọi mệt mỏi tan biến vào sương mai.</p>
+
+        <!-- THANH ĐẶT PHÒNG LIQUID GLASS -->
+        <div class="liquid-glass booking-bar reveal" style="transition-delay: 0.3s;" id="booking">
+            <div class="booking-item">
+                <label>Nhận phòng</label>
+                <input type="date">
+            </div>
+            <div class="booking-item">
+                <label>Trả phòng</label>
+                <input type="date">
+            </div>
+            <div class="booking-item">
+                <label>Số Khách</label>
+                <select>
+                    <option>2 Người Lớn, 0 Trẻ em</option>
+                    <option>2 Người Lớn, 1 Trẻ em</option>
+                    <option>4 Người (Gia đình)</option>
+                </select>
+            </div>
+            <div class="booking-item" style="border: none;">
+                <button class="btn-glow" style="cursor: pointer; padding: 15px 30px;">TÌM PHÒNG</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. HỆ THỐNG PHÒNG NGHỈ -->
+    <section id="rooms">
+        <div class="section-header reveal">
+            <div class="section-tag">Không Gian Lưu Trú</div>
+            <h2 class="section-title">Giấc Ngủ <span>Lơ Lửng</span> Giữa Rừng</h2>
+            <p class="section-desc">Toàn bộ hệ thống phòng được thiết kế bằng kính cường lực 3 lớp chống chói, giúp bạn kết nối hoàn toàn với thiên nhiên mà vẫn đảm bảo sự riêng tư.</p>
+        </div>
+        
+        <div class="rooms-grid">
+            <!-- Phòng 1 -->
+            <div class="liquid-glass room-card reveal">
+                <div class="room-img">
+                    <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80" alt="Bungalow Gỗ">
+                    <div class="room-badge">Được Yêu Thích</div>
+                </div>
+                <div class="room-info">
+                    <h3 class="room-title">Bungalow Hướng Suối</h3>
+                    <div class="room-features">
+                        <div><i class="fa-solid fa-expand"></i> 40m²</div>
+                        <div><i class="fa-solid fa-user-group"></i> 2 Khách</div>
+                        <div><i class="fa-solid fa-bed"></i> 1 Giường King</div>
+                        <div><i class="fa-solid fa-water"></i> View Suối</div>
+                    </div>
+                    <div class="room-price">
+                        1.450.000₫ <span>/ đêm</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phòng 2 -->
+            <div class="liquid-glass room-card reveal" style="transition-delay: 0.2s;">
+                <div class="room-img">
+                    <img src="https://images.unsplash.com/photo-1582719478250-c894e4dcafbc?auto=format&fit=crop&w=800&q=80" alt="Villa Kính">
+                    <div class="room-badge">Gia Đình</div>
+                </div>
+                <div class="room-info">
+                    <h3 class="room-title">Villa Kính Lõi Rừng</h3>
+                    <div class="room-features">
+                        <div><i class="fa-solid fa-expand"></i> 75m²</div>
+                        <div><i class="fa-solid fa-user-group"></i> 4 Khách</div>
+                        <div><i class="fa-solid fa-bath"></i> Bồn Tắm Đá</div>
+                        <div><i class="fa-solid fa-leaf"></i> Sân Vườn Riêng</div>
+                    </div>
+                    <div class="room-price">
+                        2.800.000₫ <span>/ đêm</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phòng 3 -->
+            <div class="liquid-glass room-card reveal" style="transition-delay: 0.4s;">
+                <div class="room-img">
+                    <img src="https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=800&q=80" alt="Suite Cao Cấp">
+                    <div class="room-badge">Hạng Sang</div>
+                </div>
+                <div class="room-info">
+                    <h3 class="room-title">Premium Retreat Suite</h3>
+                    <div class="room-features">
+                        <div><i class="fa-solid fa-expand"></i> 90m²</div>
+                        <div><i class="fa-solid fa-user-group"></i> 2 Khách</div>
+                        <div><i class="fa-solid fa-water-ladder"></i> Bể Bơi Vô Cực</div>
+                        <div><i class="fa-solid fa-wine-glass"></i> Minibar Trọn Gói</div>
+                    </div>
+                    <div class="room-price">
+                        4.200.000₫ <span>/ đêm</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. TRẢI NGHIỆM CHỮA LÀNH -->
+    <section id="amenities">
+        <div class="section-header reveal">
+            <div class="section-tag">Trải Nghiệm</div>
+            <h2 class="section-title">Nuôi Dưỡng <span>Thân - Tâm - Trí</span></h2>
+        </div>
+        
+        <div class="amenities-wrap">
+            <div class="liquid-glass amenity-row reveal">
+                <div class="amenity-img"><img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1000&q=80" alt="Spa"></div>
+                <div class="amenity-text">
+                    <h3>Trị Liệu Thảo Mộc Rừng</h3>
+                    <p>Đánh thức cơ thể bằng liệu pháp Massage cổ truyền kết hợp tinh dầu thiên nhiên chiết xuất từ lá rừng. Âm thanh của tiếng chuông xoay Tây Tạng sẽ đưa tâm trí bạn vào trạng thái thiền định sâu thẳm.</p>
+                </div>
+            </div>
+
+            <div class="liquid-glass amenity-row reveal" style="direction: rtl;">
+                <div class="amenity-img"><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1000&q=80" alt="Ẩm thực"></div>
+                <div class="amenity-text" style="direction: ltr;">
+                    <h3>Ẩm Thực Mộc & Organic</h3>
+                    <p>Thưởng thức tinh hoa ẩm thực địa phương từ nguyên liệu "Farm-to-Table" được trồng ngay tại khuôn viên resort. Nhà hàng kính trong suốt mang đến bữa tối lung linh dưới bầu trời ngàn sao.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. THƯ VIỆN ẢNH -->
+    <section id="gallery">
+        <div class="section-header reveal">
+            <div class="section-tag">Thư Viện Ảnh</div>
+            <h2 class="section-title">Khoảnh Khắc <span>Thực Tế</span></h2>
+        </div>
+        <div class="gallery-grid">
+            <div class="liquid-glass gallery-item reveal"><div class="img-wrapper"><img src="https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=800&q=80" alt="Forest"></div></div>
+            <div class="liquid-glass gallery-item reveal" style="transition-delay: 0.1s;"><div class="img-wrapper"><img src="https://images.unsplash.com/photo-1499916078039-922301b0eb9b?auto=format&fit=crop&w=800&q=80" alt="Room"></div></div>
+            <div class="liquid-glass gallery-item reveal" style="transition-delay: 0.2s;"><div class="img-wrapper"><img src="https://images.unsplash.com/photo-1542314831-c6a421198f74?auto=format&fit=crop&w=800&q=80" alt="Resort Pool"></div></div>
+            <div class="liquid-glass gallery-item reveal"><div class="img-wrapper"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80" alt="Mountain"></div></div>
+            <div class="liquid-glass gallery-item reveal" style="transition-delay: 0.1s;"><div class="img-wrapper"><img src="https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=800&q=80" alt="Path"></div></div>
+            <div class="liquid-glass gallery-item reveal" style="transition-delay: 0.2s;"><div class="img-wrapper"><img src="https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=800&q=80" alt="Trekking"></div></div>
+        </div>
+        <div style="text-align: center; margin-top: 50px;" class="reveal">
+            <a href="#" class="btn-glow">Trải Nghiệm Ngay Mùa Hè Này</a>
+        </div>
+    </section>
+
+    <!-- JAVASCRIPT CHO ANIMATION -->
+    <script>
+        // 1. Tạo hiệu ứng đom đóm / hạt sương phát sáng bay lơ lửng
+        const firefliesContainer = document.getElementById('fireflies-container');
+        const particleCount = 40; // Số lượng hạt
+
+        for(let i = 0; i < particleCount; i++) {
+            let firefly = document.createElement('div');
+            firefly.classList.add('firefly');
+            
+            // Random kích thước, vị trí, tốc độ
+            let size = Math.random() * 6 + 2; // Từ 2px đến 8px
+            firefly.style.width = size + 'px';
+            firefly.style.height = size + 'px';
+            firefly.style.left = (Math.random() * 100) + 'vw';
+            
+            // Thời gian bay và delay
+            let duration = Math.random() * 15 + 10; // Từ 10s đến 25s
+            firefly.style.animationDuration = `${duration}s, ${Math.random() * 2 + 2}s`;
+            firefly.style.animationDelay = `${Math.random() * 10}s, 0s`;
+            
+            firefliesContainer.appendChild(firefly);
+        }
+
+        // 2. Hiệu ứng Fade-in & Trượt lên khi cuộn trang (Scroll Reveal)
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 100; // Khoảng cách từ dưới lên để trigger
+
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        reveal(); // Chạy lần đầu khi load trang
+    </script>
+</body>
+</html>
